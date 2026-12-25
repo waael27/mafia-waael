@@ -1,0 +1,663 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>لعبة المافيا - وائل حمد</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      font-weight: 900;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      min-height: 100dvh;
+      background-color: #09090b;
+      overflow-x: hidden;
+    }
+
+    body {
+      padding: 16px;
+      font-family: Tahoma, Arial, sans-serif;
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      position: relative;
+    }
+
+    /* تثبيت اسم المصمم باللون الأحمر في الزاوية اليسرى العلوية */
+    .corner-brand {
+      position: fixed;
+      top: 10px;
+      left: 12px;
+      z-index: 9999;
+      color: #ff2a2a;
+      font-size: 15px;
+      line-height: 1.2;
+      pointer-events: none;
+      text-shadow:
+        -1px -1px 0 #000,
+         1px -1px 0 #000,
+        -1px  1px 0 #000,
+         1px  1px 0 #000,
+         0px  2px 6px rgba(0, 0, 0, 0.9);
+    }
+
+    /* خلفية الصورة كاملة من جميع الحواف ومموهة */
+    .bg-wrap {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background-color: #09090b;
+      overflow: hidden;
+    }
+
+    .bg-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      transform: scale(1.06);
+      filter: blur(4px) brightness(0.55);
+      -webkit-filter: blur(4px) brightness(0.55);
+    }
+
+    .content {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 440px;
+      padding: 10px;
+    }
+
+    .text-outline {
+      text-shadow:
+        -1.5px -1.5px 0 #000,
+         1.5px -1.5px 0 #000,
+        -1.5px  1.5px 0 #000,
+         1.5px  1.5px 0 #000,
+         0px    3px   8px rgba(0, 0, 0, 0.95);
+    }
+
+    h1 {
+      margin: 0 0 6px;
+      font-size: 30px;
+      color: #ffffff;
+    }
+
+    .author {
+      font-size: 16px;
+      color: #e5e7eb;
+      margin-bottom: 14px;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 8px;
+      font-size: 19px;
+      color: #ffffff;
+    }
+
+    input[type="number"],
+    input[type="text"] {
+      width: 100%;
+      padding: 12px;
+      font-size: 18px;
+      text-align: center;
+      border: 2px solid rgba(255, 255, 255, 0.7);
+      border-radius: 8px;
+      margin-bottom: 10px;
+      background: rgba(0, 0, 0, 0.55);
+      color: #ffffff;
+      outline: none;
+    }
+
+    input::placeholder {
+      color: #d1d5db;
+    }
+
+    .mode-switch {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .mode-btn {
+      margin-top: 0;
+      padding: 10px 8px;
+      font-size: 14px;
+      border-color: #64748b;
+      background: rgba(0, 0, 0, 0.6);
+    }
+
+    .mode-btn.active {
+      border-color: #ff3b3b;
+      background: rgba(220, 38, 38, 0.35);
+      color: #ffffff;
+    }
+
+    .players {
+      max-height: 36dvh;
+      overflow-y: auto;
+      margin: 10px 0 14px;
+      padding: 2px;
+    }
+
+    button {
+      width: 100%;
+      padding: 14px;
+      font-size: 19px;
+      border: 2px solid #ffffff;
+      border-radius: 8px;
+      background: rgba(0, 0, 0, 0.72);
+      color: #ffffff;
+      cursor: pointer;
+      margin-top: 10px;
+    }
+
+    button:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    button.secondary {
+      background: rgba(40, 40, 40, 0.75);
+      border-color: #cccccc;
+    }
+
+    button.small-btn {
+      padding: 9px 10px;
+      font-size: 14px;
+      margin-top: 6px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .error {
+      color: #ff4d4d;
+      font-size: 16px;
+      margin-bottom: 8px;
+    }
+
+    .progress {
+      font-size: 18px;
+      color: #f3f4f6;
+    }
+
+    .note {
+      font-size: 15px;
+      color: #e5e7eb;
+      margin-top: 6px;
+      line-height: 1.5;
+    }
+
+    .role-area {
+      padding: 22px 8px;
+      margin: 14px 0;
+      min-height: 140px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .player-name {
+      margin: 10px 0 6px;
+      font-size: 29px;
+      color: #38bdf8;
+    }
+
+    .role-name {
+      font-size: 27px;
+      margin-bottom: 12px;
+      color: #ff3b3b;
+    }
+
+    .role-desc {
+      font-size: 20px;
+      line-height: 1.65;
+      color: #4ade80;
+    }
+
+    .done-text {
+      font-size: 20px;
+      line-height: 1.7;
+      color: #ffffff;
+    }
+
+    /* بطاقة QR والرابط */
+    .qr-card {
+      background: rgba(0, 0, 0, 0.78);
+      border: 2px solid rgba(255, 255, 255, 0.65);
+      border-radius: 14px;
+      padding: 16px;
+      margin: 14px 0;
+    }
+
+    .qr-box {
+      background: #ffffff;
+      padding: 12px;
+      border-radius: 12px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin: 10px auto;
+      min-width: 210px;
+      min-height: 210px;
+    }
+
+    .qr-box img {
+      width: 200px;
+      height: 200px;
+      display: block;
+    }
+
+    .copy-toast {
+      color: #4ade80;
+      font-size: 14px;
+      min-height: 20px;
+      margin-top: 6px;
+    }
+
+    .warn-local {
+      background: rgba(234, 179, 8, 0.2);
+      border: 1px solid #facc15;
+      color: #fef08a;
+      font-size: 13px;
+      padding: 8px;
+      border-radius: 8px;
+      margin-bottom: 10px;
+      line-height: 1.5;
+    }
+  </style>
+</head>
+<body>
+  <div class="corner-brand" aria-hidden="true">وائل حمد</div>
+
+  <div class="bg-wrap" aria-hidden="true">
+    <img id="bgImg" src="Gemini_Generated_Image.jpeg" alt="" />
+  </div>
+
+  <div class="content text-outline">
+    <h1>لعبة المافيا</h1>
+    <div class="author">تصميم: وائل حمد</div>
+
+    <!-- شاشة الإعداد -->
+    <div id="setupScreen">
+      <div class="mode-switch">
+        <button type="button" id="modePassBtn" class="mode-btn active">هاتف واحد (تمرير)</button>
+        <button type="button" id="modeQrBtn" class="mode-btn">عدة أجهزة (QR / رابط)</button>
+      </div>
+
+      <label for="countInput">عدد اللاعبين (6 أو أكثر):</label>
+      <input type="number" id="countInput" min="6" max="30" value="6" />
+
+      <div class="players" id="playersContainer"></div>
+      <div class="error hidden" id="errorMsg"></div>
+
+      <button type="button" id="startBtn">توزيع الأدوار</button>
+    </div>
+
+    <!-- شاشة كشف الدور (تعمل للتمرير أو عند فتح رابط/QR الخاص باللاعب) -->
+    <div id="revealScreen" class="hidden">
+      <div class="progress" id="progressText"></div>
+      <div class="player-name" id="playerName"></div>
+      <div class="note" id="revealNote">
+        اضغط مرة واحدة لإظهار دورك. بعد الكشف لا يمكن التراجع.
+      </div>
+
+      <div class="role-area">
+        <div class="role-name" id="roleName">الدور مخفي</div>
+        <div class="role-desc" id="roleDesc">---</div>
+      </div>
+
+      <button type="button" id="revealBtn">إظهار الدور</button>
+      <button type="button" class="secondary hidden" id="nextBtn">اللاعب التالي</button>
+    </div>
+
+    <!-- شاشة عرض QR والروابط لكل لاعب -->
+    <div id="qrScreen" class="hidden">
+      <div id="localFileWarn" class="warn-local hidden">
+        تنبيه: أنت تفتح الملف محلياً (file://). لمسح QR من هاتف آخر، افتح اللعبة عبر رابط شبكة محلية (Live Server) أو استضافة ويب.
+      </div>
+
+      <div class="progress" id="qrProgress"></div>
+      <div class="note">اجعل اللاعب يمسح الكود بكاميرا هاتفه أو انسخ له الرابط الخاص</div>
+
+      <div class="qr-card">
+        <div class="player-name" id="qrPlayerName" style="margin-top:0;"></div>
+        <div class="qr-box">
+          <img id="qrImage" alt="رمز QR لدور اللاعب" />
+        </div>
+        <button type="button" id="copyLinkBtn" class="small-btn">نسخ رابط هذا اللاعب</button>
+        <div class="copy-toast" id="copyToast"></div>
+      </div>
+
+      <button type="button" id="qrNextBtn">اللاعب التالي</button>
+      <button type="button" id="qrPrevBtn" class="secondary hidden">اللاعب السابق</button>
+    </div>
+
+    <!-- شاشة النهاية -->
+    <div id="doneScreen" class="hidden">
+      <p class="done-text">تم توزيع الأدوار للجميع. بالتوفيق في اللعبة.</p>
+      <p style="font-size: 16px; color: #e5e7eb;">مصممها المتواضع حيييل: وائل حمد</p>
+      <button type="button" id="againBtn">جولة جديدة بنفس الأسماء</button>
+      <button type="button" class="secondary" id="backBtn">تعديل العدد والأسماء</button>
+    </div>
+  </div>
+
+  <script>
+    const bgImg = document.getElementById('bgImg');
+    const fallbacks = ['Gemini_Generated_Image.jpg', 'Gemini_Generated_Image.png', 'bg.jpg', 'bg.jpeg'];
+    let fbIndex = 0;
+    bgImg.addEventListener('error', () => {
+      if (fbIndex < fallbacks.length) {
+        bgImg.src = fallbacks[fbIndex++];
+      } else {
+        bgImg.style.display = 'none';
+      }
+    });
+
+    const ROLES = {
+      mafia: {
+        name: 'زعيم المافيا',
+        desc: 'مهمتك أن تقتل المواطنين دون أن يكشفوك.'
+      },
+      mafiaAssistant: {
+        name: 'مساعد مافيا',
+        desc: 'مهمتك تخريس شخص، وإذا مات الزعيم يصبح بإمكانك قتل المواطنين.'
+      },
+      doctor: {
+        name: 'الطبيب',
+        desc: 'تقدر تعالج شخص واحد في كل ليلة.'
+      },
+      sniper: {
+        name: 'قناص',
+        desc: 'تقدر تقتل لاعب؛ عندك رصاصة واحدة في كل اللعبة.'
+      },
+      elder: {
+        name: 'شيخ المواطنين',
+        desc: 'لك صوتان بالنقاش، وتستطيع كشف هويتك، لكن انتبه إذا كشفت نفسك تقتلك المافيا.'
+      },
+      citizen: {
+        name: 'مواطن',
+        desc: 'مواطن صالح؛ مهمتك كشف المافيا والتصويت عليهم.'
+      }
+    };
+
+    const countInput = document.getElementById('countInput');
+    const playersContainer = document.getElementById('playersContainer');
+    const errorMsg = document.getElementById('errorMsg');
+
+    const setupScreen = document.getElementById('setupScreen');
+    const revealScreen = document.getElementById('revealScreen');
+    const qrScreen = document.getElementById('qrScreen');
+    const doneScreen = document.getElementById('doneScreen');
+
+    const modePassBtn = document.getElementById('modePassBtn');
+    const modeQrBtn = document.getElementById('modeQrBtn');
+
+    const progressText = document.getElementById('progressText');
+    const playerName = document.getElementById('playerName');
+    const revealNote = document.getElementById('revealNote');
+    const roleName = document.getElementById('roleName');
+    const roleDesc = document.getElementById('roleDesc');
+    const revealBtn = document.getElementById('revealBtn');
+    const nextBtn = document.getElementById('nextBtn');
+
+    const qrProgress = document.getElementById('qrProgress');
+    const qrPlayerName = document.getElementById('qrPlayerName');
+    const qrImage = document.getElementById('qrImage');
+    const copyLinkBtn = document.getElementById('copyLinkBtn');
+    const copyToast = document.getElementById('copyToast');
+    const qrNextBtn = document.getElementById('qrNextBtn');
+    const qrPrevBtn = document.getElementById('qrPrevBtn');
+    const localFileWarn = document.getElementById('localFileWarn');
+
+    let names = [];
+    let assigned = [];
+    let index = 0;
+    let revealedForCurrent = false;
+    let playMode = 'pass'; // 'pass' أو 'qr'
+    let remoteRoleKey = null;
+
+    // تشفير وفك تشفير بيانات الرابط حتى لا يقرأ اللاعب دوره من نص الرابط مباشرة
+    function encodePayload(obj) {
+      const json = JSON.stringify(obj);
+      const bytes = new TextEncoder().encode(json);
+      let bin = '';
+      bytes.forEach(b => bin += String.fromCharCode(b));
+      return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    }
+
+    function decodePayload(str) {
+      try {
+        let b64 = str.replace(/-/g, '+').replace(/_/g, '/');
+        while (b64.length % 4) b64 += '=';
+        const bin = atob(b64);
+        const bytes = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+        return JSON.parse(new TextDecoder().decode(bytes));
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function buildPlayerLink(pName, rKey) {
+      const token = encodePayload({ n: pName, r: rKey, t: Date.now() });
+      const baseUrl = window.location.href.split('#')[0].split('?')[0];
+      return `${baseUrl}#p=${token}`;
+    }
+
+    // التحقق هل الصفحة فُتحت من رمز QR / رابط خاص بلاعب
+    function checkIncomingPlayerLink() {
+      const hash = window.location.hash || '';
+      if (!hash.startsWith('#p=')) return false;
+
+      const data = decodePayload(hash.slice(3));
+      if (!data || !data.n || !ROLES[data.r]) return false;
+
+      remoteRoleKey = data.r;
+      setupScreen.classList.add('hidden');
+      qrScreen.classList.add('hidden');
+      doneScreen.classList.add('hidden');
+      revealScreen.classList.remove('hidden');
+
+      progressText.textContent = 'بطاقة دورك السرية';
+      playerName.textContent = data.n;
+      revealNote.textContent = 'اضغط لإظهار دورك السري على جهازك. لا تشارك الشاشة مع أحد.';
+      roleName.textContent = 'الدور مخفي';
+      roleDesc.textContent = '---';
+      revealBtn.disabled = false;
+      revealBtn.textContent = 'إظهار الدور';
+      nextBtn.classList.add('hidden');
+      return true;
+    }
+
+    modePassBtn.addEventListener('click', () => {
+      playMode = 'pass';
+      modePassBtn.classList.add('active');
+      modeQrBtn.classList.remove('active');
+    });
+
+    modeQrBtn.addEventListener('click', () => {
+      playMode = 'qr';
+      modeQrBtn.classList.add('active');
+      modePassBtn.classList.remove('active');
+    });
+
+    function buildInputs() {
+      const count = parseInt(countInput.value, 10) || 6;
+      const oldValues = Array.from(playersContainer.querySelectorAll('input')).map(el => el.value);
+      playersContainer.innerHTML = '';
+
+      for (let i = 0; i < count; i++) {
+        const input = document.createElement('input');
+        input.type = 'text';
+        input.placeholder = 'اسم اللاعب ' + (i + 1);
+        input.value = oldValues[i] || '';
+        playersContainer.appendChild(input);
+      }
+    }
+
+    function buildRoles(count) {
+      const roles = ['mafia', 'mafiaAssistant', 'doctor', 'sniper', 'elder'];
+      while (roles.length < count) {
+        roles.push('citizen');
+      }
+      for (let i = roles.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [roles[i], roles[j]] = [roles[j], roles[i]];
+      }
+      return roles;
+    }
+
+    function startRound() {
+      assigned = buildRoles(names.length);
+      index = 0;
+      setupScreen.classList.add('hidden');
+      doneScreen.classList.add('hidden');
+
+      if (playMode === 'qr') {
+        revealScreen.classList.add('hidden');
+        qrScreen.classList.remove('hidden');
+        if (window.location.protocol === 'file:') {
+          localFileWarn.classList.remove('hidden');
+        } else {
+          localFileWarn.classList.add('hidden');
+        }
+        showQrTurn();
+      } else {
+        qrScreen.classList.add('hidden');
+        revealScreen.classList.remove('hidden');
+        showTurn();
+      }
+    }
+
+    function showTurn() {
+      revealedForCurrent = false;
+      progressText.textContent = 'اللاعب ' + (index + 1) + ' من ' + names.length;
+      playerName.textContent = names[index];
+      revealNote.textContent = 'اضغط مرة واحدة لإظهار دورك. بعد الكشف لا يمكن التراجع.';
+      roleName.textContent = 'الدور مخفي';
+      roleDesc.textContent = '---';
+      revealBtn.disabled = false;
+      revealBtn.textContent = 'إظهار الدور';
+      nextBtn.classList.add('hidden');
+    }
+
+    function showQrTurn() {
+      copyToast.textContent = '';
+      qrProgress.textContent = 'رمز اللاعب ' + (index + 1) + ' من ' + names.length;
+      qrPlayerName.textContent = names[index];
+
+      const link = buildPlayerLink(names[index], assigned[index]);
+      qrImage.src = `https://api.qrserver.com/v1/create-qr-code/?size=220x220&margin=6&data=${encodeURIComponent(link)}`;
+      qrImage.dataset.link = link;
+
+      qrPrevBtn.classList.toggle('hidden', index === 0);
+      qrNextBtn.textContent = (index === names.length - 1) ? 'إنهاء التوزيع' : 'اللاعب التالي';
+    }
+
+    copyLinkBtn.addEventListener('click', async () => {
+      const link = qrImage.dataset.link || '';
+      try {
+        await navigator.clipboard.writeText(link);
+        copyToast.textContent = 'تم نسخ الرابط الخاص باللاعب!';
+      } catch (e) {
+        prompt('انسخ الرابط التالي وأرسله للاعب:', link);
+      }
+    });
+
+    qrNextBtn.addEventListener('click', () => {
+      index++;
+      if (index < names.length) {
+        showQrTurn();
+      } else {
+        qrScreen.classList.add('hidden');
+        doneScreen.classList.remove('hidden');
+      }
+    });
+
+    qrPrevBtn.addEventListener('click', () => {
+      if (index > 0) {
+        index--;
+        showQrTurn();
+      }
+    });
+
+    countInput.addEventListener('input', buildInputs);
+
+    document.getElementById('startBtn').addEventListener('click', () => {
+      const count = parseInt(countInput.value, 10);
+      if (isNaN(count) || count < 6) {
+        errorMsg.textContent = 'العدد يجب أن يكون 6 أو أكثر.';
+        errorMsg.classList.remove('hidden');
+        return;
+      }
+
+      const inputs = Array.from(playersContainer.querySelectorAll('input'));
+      const collected = inputs.map(el => el.value.trim());
+      if (collected.some(n => n === '')) {
+        errorMsg.textContent = 'أدخل أسماء جميع اللاعبين.';
+        errorMsg.classList.remove('hidden');
+        return;
+      }
+
+      errorMsg.classList.add('hidden');
+      names = collected;
+      startRound();
+    });
+
+    revealBtn.addEventListener('click', () => {
+      if (revealedForCurrent) return;
+      revealedForCurrent = true;
+
+      const roleKey = remoteRoleKey || assigned[index];
+      const r = ROLES[roleKey];
+      roleName.textContent = r.name;
+      roleDesc.textContent = r.desc;
+
+      revealBtn.disabled = true;
+      revealBtn.textContent = 'تم كشف الدور (مقفل)';
+
+      if (!remoteRoleKey) {
+        nextBtn.classList.remove('hidden');
+      }
+    });
+
+    nextBtn.addEventListener('click', () => {
+      if (!revealedForCurrent) return;
+      index++;
+      if (index < names.length) {
+        showTurn();
+      } else {
+        revealScreen.classList.add('hidden');
+        doneScreen.classList.remove('hidden');
+      }
+    });
+
+    document.getElementById('againBtn').addEventListener('click', startRound);
+
+    document.getElementById('backBtn').addEventListener('click', () => {
+      doneScreen.classList.add('hidden');
+      setupScreen.classList.remove('hidden');
+    });
+
+    if (!checkIncomingPlayerLink()) {
+      buildInputs();
+    }
+  </script>
+</body>
+</html>
